@@ -56,6 +56,7 @@ const texts = {
       '444bf': '4x4x4 Blindfolded',
       '555bf': '5x5x5 Blindfolded',
       '333mbf': '3x3x3 Multi-Blind',
+      fto: 'Face Turning Octahedron',
     },
   },
   br: {
@@ -303,7 +304,7 @@ const texts = {
       '777': 'Cubo 7x7x7',
       '333bf': '3x3x3 da bendât',
       '333fm': '3x3x3 cun mancul rotazions',
-      '333oh': '3x3x3 cunt\'una man',
+      '333oh': "3x3x3 cunt'una man",
       minx: 'Megaminx',
       pyram: 'Pyraminx',
       clock: 'Orloi',
