@@ -7,7 +7,14 @@ import {
   roomsWithTimezoneAndGroups,
   stageByActivity,
 } from '../activities';
-import { hasAssignment } from '../assignments';
+import {
+  assignmentCodes,
+  COMPETITOR_ASSIGNMENT_CODE,
+  hasAssignment,
+  JUDGE_ASSIGNMENT_CODE,
+  RUNNER_ASSIGNMENT_CODE,
+  SCRAMBLER_ASSIGNMENT_CODE,
+} from '../assignments';
 import { pdfName } from './pdf-utils';
 import { competitorsForRound } from '../competitors';
 
@@ -52,11 +59,26 @@ const groupOverviewPdfDefinition = (wcif, rounds, rooms, stages) => ({
 
 const overviewForGroup = (wcif, room, timezone, groupActivity) => {
   const stage = stageByActivity(wcif, groupActivity.id);
+  const nonStandardAssignmentCodes = [
+    ...new Set(
+      flatMap(wcif.persons, person => person.assignments)
+        .filter(
+          ({ activityId, assignmentCode }) =>
+            activityId === groupActivity.id &&
+            !assignmentCodes.includes(assignmentCode)
+        )
+        .map(({ assignmentCode }) => assignmentCode)
+    ),
+  ].sort();
   const headersWithPeople = [
-    ['Competitors', 'competitor'],
-    ['Scramblers', 'staff-scrambler'],
-    ['Runners', 'staff-runner'],
-    ['Judges', 'staff-judge'],
+    ['Competitors', COMPETITOR_ASSIGNMENT_CODE],
+    ['Scramblers', SCRAMBLER_ASSIGNMENT_CODE],
+    ['Runners', RUNNER_ASSIGNMENT_CODE],
+    ['Judges', JUDGE_ASSIGNMENT_CODE],
+    ...nonStandardAssignmentCodes.map(assignmentCode => [
+      assignmentCode,
+      assignmentCode,
+    ]),
   ]
     .map(([header, assignmentCode]) => {
       const { eventId, roundNumber } = parseActivityCode(
@@ -66,7 +88,7 @@ const overviewForGroup = (wcif, room, timezone, groupActivity) => {
       // When listing competitors, sort by results, the same
       // way as we do with scorecards
       const sortedPersons =
-        assignmentCode === 'competitor'
+        assignmentCode === COMPETITOR_ASSIGNMENT_CODE
           ? (competitorsForRound(wcif, roundId) || []).reverse()
           : sortBy(wcif.persons, person => person.name);
       return [
