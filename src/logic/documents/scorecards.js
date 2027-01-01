@@ -748,6 +748,7 @@ const scorecard = ({
                   (competitor.name && competitor.registrantId != null
                     ? t('newCompetitor')
                     : ' '),
+                  (competitor.countryIso2 ? ` | ${competitor.countryIso2}` : ``),  
                 alignment: 'right',
                 font: translationFont,
               },
